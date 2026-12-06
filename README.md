@@ -107,6 +107,7 @@ Then log in on the frontend with:
 - **Password:** `password123`
 
 ---
+https://plannova-frontend.onrender.com/
 
 ## 🎨 Design System
 
