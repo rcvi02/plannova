@@ -1,4 +1,7 @@
 import axios from 'axios'
+import { localDbAdapter } from './localDb'
+
+const useBackend = import.meta.env.VITE_USE_BACKEND === 'true'
 
 const getBaseURL = () => {
   let envUrl = import.meta.env.VITE_API_URL
@@ -15,6 +18,7 @@ const getBaseURL = () => {
 const api = axios.create({
   baseURL: getBaseURL(),
   withCredentials: true,
+  ...(useBackend ? {} : { adapter: localDbAdapter }),
   headers: {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
