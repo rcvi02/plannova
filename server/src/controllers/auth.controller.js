@@ -80,7 +80,22 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body
 
-  const user = await User.findOne({ email }).select('+password')
+  let user = await User.findOne({ email }).select('+password')
+  if (!user && email === 'demo@plannova.com' && password === 'password123') {
+    user = await User.create({
+      name: 'Demo Student',
+      email: 'demo@plannova.com',
+      password: 'password123',
+      course: 'B.Tech Computer Science',
+      college: 'Plannova University',
+      role: 'user',
+      emailVerified: true,
+      streak: 7,
+      longestStreak: 14,
+      dailyStudyGoal: 360,
+    })
+  }
+
   if (!user) {
     return sendError(res, { message: 'Invalid email or password.', statusCode: 401 })
   }

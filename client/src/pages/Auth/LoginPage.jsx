@@ -6,8 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Eye, EyeOff, Sparkles, Target, Calendar, CheckCircle2, Timer, BarChart3, ArrowRight } from 'lucide-react'
-import { loginUser, googleLoginUser } from '@/features/authSlice'
-import { GoogleLogin } from '@react-oauth/google'
+import { loginUser } from '@/features/authSlice'
 import toast from 'react-hot-toast'
 import { ButtonLoader } from '@/components/ui/Loader'
 
@@ -21,10 +20,6 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const { loading } = useSelector(state => state.auth)
   const [showPassword, setShowPassword] = useState(false)
-  const isGoogleConfigured = Boolean(
-    import.meta.env.VITE_GOOGLE_CLIENT_ID &&
-    import.meta.env.VITE_GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIENT_ID_HERE'
-  )
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm({ resolver: zodResolver(schema) })
 
@@ -46,20 +41,6 @@ export default function LoginPage() {
     setValue('email', 'demo@plannova.com')
     setValue('password', 'password123')
     await onSubmit({ email: 'demo@plannova.com', password: 'password123' })
-  }
-
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      const resultAction = await dispatch(googleLoginUser(credentialResponse.credential))
-      if (googleLoginUser.fulfilled.match(resultAction)) {
-        toast.success('Google login successful!')
-        navigate('/app/dashboard')
-      } else {
-        toast.error(resultAction.payload || 'Google Login failed')
-      }
-    } catch (err) {
-      toast.error('An error occurred with Google login')
-    }
   }
 
   // Animation variants
@@ -241,31 +222,6 @@ export default function LoginPage() {
             <h2 className="text-2xl font-bold tracking-tight mb-1.5 text-slate-900">Welcome back</h2>
             <p className="text-sm font-medium text-slate-500">Log in to your account to continue.</p>
           </motion.div>
-
-          {/* Social Logins */}
-          {isGoogleConfigured && (
-            <>
-              <motion.div variants={fadeInUp} className="mb-6">
-                <div className="hover:scale-[1.01] transition-transform">
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() => toast.error('Google Login Failed')}
-                    theme="outline"
-                    size="large"
-                    shape="rectangular"
-                    text="signin_with"
-                    width="100%"
-                  />
-                </div>
-              </motion.div>
-
-              <motion.div variants={fadeInUp} className="flex items-center justify-between mb-6">
-                <div className="h-[1px] flex-1 bg-slate-200"></div>
-                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Or email</span>
-                <div className="h-[1px] flex-1 bg-slate-200"></div>
-              </motion.div>
-            </>
-          )}
 
           <motion.form variants={fadeInUp} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
