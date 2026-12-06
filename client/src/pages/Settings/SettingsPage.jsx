@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { User, Palette, Bell, Clock, Shield, Sun, Moon, Monitor, LogOut, Save, Menu, X } from 'lucide-react'
 import IconRenderer from '@/components/ui/IconRenderer'
 import { setTheme } from '@/features/themeSlice'
-import { updateProfile, logout } from '@/features/authSlice'
+import { updateProfile, logoutUser } from '@/features/authSlice'
 import { updateSettings } from '@/features/timerSlice'
 import Button from '@/components/ui/Button'
 import toast from 'react-hot-toast'
@@ -50,8 +50,8 @@ export default function SettingsPage() {
     toast.success('Timer settings saved!')
   }
 
-  const handleLogout = () => {
-    dispatch(logout())
+  const handleLogout = async () => {
+    await dispatch(logoutUser())
     navigate('/')
     toast.success('Signed out successfully')
   }

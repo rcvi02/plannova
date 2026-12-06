@@ -1,4 +1,5 @@
 import express from 'express'
+import mongoose from 'mongoose'
 import cors from 'cors'
 import helmet from 'helmet'
 import morgan from 'morgan'
@@ -23,6 +24,7 @@ import notificationRoutes from './routes/notification.routes.js'
 import miscRoutes from './routes/misc.routes.js'
 
 const app = express()
+app.set('trust proxy', 1)
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -35,15 +37,21 @@ const configuredOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map((u) => u.trim().replace(/\/$/, ''))
   : []
 
-const defaultOrigins = [
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://localhost:3000',
-  'http://localhost:5000',
-  'http://127.0.0.1:5173',
-]
+const extraPreviewOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((u) => u.trim().replace(/\/$/, ''))
+  : []
 
-const allowedOrigins = Array.from(new Set([...defaultOrigins, ...configuredOrigins]))
+const defaultOrigins = process.env.NODE_ENV !== 'production'
+  ? [
+      'http://localhost:5173',
+      'http://localhost:5174',
+      'http://localhost:3000',
+      'http://localhost:5000',
+      'http://127.0.0.1:5173',
+    ]
+  : []
+
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...configuredOrigins, ...extraPreviewOrigins]))
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -52,8 +60,7 @@ app.use(cors({
     if (allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
       return callback(null, true)
     }
-    // Allow Vercel preview deployments if needed
-    if (origin.endsWith('.vercel.app') || origin.endsWith('.onrender.com')) {
+    if (process.env.ALLOW_VERCEL_PREVIEWS === 'true' && origin.endsWith('.vercel.app')) {
       return callback(null, true)
     }
     callback(new Error(`CORS policy does not allow access from origin: ${origin}`))
@@ -82,9 +89,11 @@ app.use('/api', apiLimiter)
 
 // ─── Health Check ────────────────────────────────────────────────────────────
 app.get('/api/health', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Plannova API is running',
+  const dbReady = mongoose.connection.readyState === 1
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    message: dbReady ? 'Plannova API is running' : 'Plannova API running (database disconnected)',
+    database: dbReady ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV,
     version: '1.0.0',

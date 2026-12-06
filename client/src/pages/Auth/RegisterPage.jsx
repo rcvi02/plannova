@@ -6,8 +6,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Eye, EyeOff, BookOpen } from 'lucide-react'
-import { registerUser, googleLoginUser } from '@/features/authSlice'
-import { GoogleLogin } from '@react-oauth/google'
+import { registerUser } from '@/features/authSlice'
 import toast from 'react-hot-toast'
 import { ButtonLoader } from '@/components/ui/Loader'
 
@@ -41,21 +40,6 @@ export default function RegisterPage() {
       }
     } catch (err) {
       toast.error('An error occurred during registration')
-    }
-  }
-
-  const handleGoogleSuccess = async (credentialResponse) => {
-    try {
-      const resultAction = await dispatch(googleLoginUser(credentialResponse.credential))
-      if (googleLoginUser.fulfilled.match(resultAction)) {
-        sessionStorage.setItem('plannova-new-user', 'true')
-        toast.success('Google login successful!')
-        navigate('/app/dashboard')
-      } else {
-        toast.error(resultAction.payload || 'Google Login failed')
-      }
-    } catch (err) {
-      toast.error('An error occurred with Google login')
     }
   }
 
@@ -95,29 +79,8 @@ export default function RegisterPage() {
           </div>
 
           <motion.div variants={fadeInUp} className="mb-6 lg:mb-8 text-center lg:text-left">
-            <h2 className="text-2xl font-bold tracking-tight mb-1.5" style={{ color: 'var(--text-primary)' }}>Create an account</h2>
-            <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Sign up in seconds to get started.</p>
-          </motion.div>
-
-          {/* Social Logins */}
-          <motion.div variants={fadeInUp} className="mb-6">
-            <div className="hover:scale-[1.01] transition-transform">
-              <GoogleLogin
-                onSuccess={handleGoogleSuccess}
-                onError={() => toast.error('Google Login Failed')}
-                theme="outline"
-                size="large"
-                shape="rectangular"
-                text="signup_with"
-                width="100%"
-              />
-            </div>
-          </motion.div>
-
-          <motion.div variants={fadeInUp} className="flex items-center justify-between mb-6">
-            <div className="h-[1px] flex-1 bg-slate-200"></div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Or email</span>
-            <div className="h-[1px] flex-1 bg-slate-200"></div>
+            <h2 className="text-2xl font-bold tracking-tight mb-1.5 text-slate-900">Create an account</h2>
+            <p className="text-sm font-medium text-slate-500">Sign up in seconds to get started.</p>
           </motion.div>
 
           <motion.form variants={fadeInUp} onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -127,7 +90,7 @@ export default function RegisterPage() {
                 {...register('name')}
                 type="text"
                 placeholder="John Doe"
-                className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
+                className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-slate-900 bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
               />
               {errors.name && <p className="text-xs text-rose-500 font-medium mt-1">{errors.name.message}</p>}
             </div>
@@ -138,7 +101,7 @@ export default function RegisterPage() {
                 {...register('email')}
                 type="email"
                 placeholder="you@university.edu"
-                className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
+                className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-slate-900 bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
               />
               {errors.email && <p className="text-xs text-rose-500 font-medium mt-1">{errors.email.message}</p>}
             </div>
@@ -151,7 +114,7 @@ export default function RegisterPage() {
                     {...register('password')}
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Password"
-                    className="w-full pl-4 pr-11 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
+                    className="w-full pl-4 pr-11 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-slate-900 bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
                   />
                   <button
                     type="button"
@@ -171,7 +134,7 @@ export default function RegisterPage() {
                     {...register('confirm')}
                     type={showPassword ? 'text' : 'password'}
                     placeholder="Repeat"
-                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
+                    className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-slate-900 bg-slate-50 hover:bg-slate-100/50 focus:bg-white placeholder:text-slate-400"
                   />
                 </div>
                 {errors.confirm && <p className="text-xs text-rose-500 font-medium mt-1">{errors.confirm.message}</p>}
@@ -190,7 +153,7 @@ export default function RegisterPage() {
           </motion.form>
 
           <motion.div variants={fadeInUp} className="mt-8 text-center">
-            <span className="text-sm font-medium text-[var(--text-secondary)]">Already have an account? </span>
+            <span className="text-sm font-medium text-slate-500">Already have an account? </span>
             <Link to="/login" className="text-sm font-bold text-[var(--accent)] hover:opacity-80 transition-opacity">
               Sign in
             </Link>

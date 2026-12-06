@@ -37,10 +37,12 @@ This guide covers deploying Plannova to production using:
 ```
 NODE_ENV=production
 PORT=10000
-MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/plannova
-JWT_SECRET=your-minimum-32-character-secret-key-here
-JWT_EXPIRES_IN=7d
-CORS_ORIGIN=https://your-app.vercel.app
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/plannova?retryWrites=true&w=majority
+JWT_SECRET=your-minimum-32-character-access-secret-key
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=your-different-32-character-refresh-secret-key
+JWT_REFRESH_EXPIRES_IN=30d
+CLIENT_URL=https://your-app.vercel.app
 ```
 
 ### Notes
@@ -57,7 +59,7 @@ CORS_ORIGIN=https://your-app.vercel.app
 2. Import your GitHub repository
 3. Configure:
    - **Framework Preset**: Vite
-   - **Root Directory**: `.` (project root, not `server/`)
+   - **Root Directory**: `client`
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
 
@@ -69,7 +71,7 @@ VITE_API_URL=https://plannova-api.onrender.com/api
 ### Notes
 - Vercel auto-deploys on every push to `main`
 - Your frontend URL will be: `https://plannova.vercel.app`
-- Update `CORS_ORIGIN` in Render with your exact Vercel URL
+- Update `CLIENT_URL` in Render with your exact Vercel URL
 
 ---
 
@@ -80,7 +82,7 @@ VITE_API_URL=https://plannova-api.onrender.com/api
 - [ ] MongoDB user has only `readWrite` permission on the `plannova` database
 - [ ] MongoDB Network Access allows only Render's IP (optional, more secure)
 - [ ] `NODE_ENV=production` is set on Render
-- [ ] CORS_ORIGIN is set to your exact Vercel domain (not `*`)
+- [ ] `CLIENT_URL` is set to your exact Vercel domain (not `*`)
 
 ### Performance
 - [ ] Run `npm run build` locally and verify no build errors
@@ -106,7 +108,7 @@ VITE_API_URL=https://plannova-api.onrender.com/api
 1. Go to your service settings → **Custom Domains**
 2. Add: `api.plannova.yourdomain.com`
 3. Update `VITE_API_URL` in Vercel to point to this domain
-4. Update `CORS_ORIGIN` in Render accordingly
+4. Update `CLIENT_URL` in Render accordingly
 
 ---
 
@@ -121,7 +123,7 @@ VITE_API_URL=https://plannova-api.onrender.com/api
 1. Create account at [uptimerobot.com](https://uptimerobot.com)
 2. Add new monitor:
    - Type: **HTTP(s)**
-   - URL: `https://plannova-api.onrender.com/health`
+   - URL: `https://plannova-api.onrender.com/api/health`
    - Interval: **5 minutes**
 
 ---

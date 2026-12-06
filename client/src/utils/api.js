@@ -14,12 +14,14 @@ const getBaseURL = () => {
 
 const api = axios.create({
   baseURL: getBaseURL(),
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
 })
 
-// Request Interceptor: Attach token
+// Request Interceptor: Attach access token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token')
@@ -31,15 +33,76 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// Response Interceptor: Handle 401s
+// Response Interceptor: Handle 401s with single-flight refresh token rotation
+let isRefreshing = false
+let failedQueue = []
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (error) reject(error)
+    else resolve(token)
+  })
+  failedQueue = []
+}
+
+const AUTH_SKIP_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/google',
+  '/auth/refresh',
+  '/auth/logout',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+]
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
+  async (error) => {
+    const originalRequest = error.config
+    const status = error.response?.status
+    const requestUrl = originalRequest?.url || ''
+
+    const shouldSkipRefresh =
+      !originalRequest ||
+      originalRequest._retry ||
+      AUTH_SKIP_REFRESH_PATHS.some((path) => requestUrl.includes(path))
+
+    if (status === 401 && !shouldSkipRefresh) {
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        }).then((newToken) => {
+          originalRequest.headers.Authorization = `Bearer ${newToken}`
+          return api(originalRequest)
+        })
+      }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      try {
+        const refreshRes = await api.post('/auth/refresh')
+        const { token: newToken, user } = refreshRes.data.data
+        localStorage.setItem('token', newToken)
+        window.dispatchEvent(new CustomEvent('auth:refreshed', { detail: { token: newToken, user } }))
+        processQueue(null, newToken)
+        originalRequest.headers.Authorization = `Bearer ${newToken}`
+        return api(originalRequest)
+      } catch (refreshError) {
+        processQueue(refreshError, null)
+        localStorage.removeItem('token')
+        window.dispatchEvent(new Event('auth:unauthorized'))
+        return Promise.reject(refreshError)
+      } finally {
+        isRefreshing = false
+      }
+    }
+
+    if (status === 401 && requestUrl.includes('/auth/refresh')) {
       localStorage.removeItem('token')
-      // Custom event to handle logout globally without circular dependency
       window.dispatchEvent(new Event('auth:unauthorized'))
     }
+
     return Promise.reject(error)
   }
 )

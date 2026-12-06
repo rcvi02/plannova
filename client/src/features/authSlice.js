@@ -90,6 +90,19 @@ export const resetPassword = createAsyncThunk(
   }
 )
 
+export const logoutUser = createAsyncThunk(
+  'auth/logoutUser',
+  async (_, { dispatch }) => {
+    try {
+      await api.post('/auth/logout')
+    } catch {
+      // Always clear local session even if server logout fails
+    } finally {
+      dispatch(logout())
+    }
+  }
+)
+
 const initialState = {
   user: null,
   isAuthenticated: false,
@@ -125,6 +138,13 @@ const authSlice = createSlice({
     },
     setSeeded: (state) => {
       state.isSeeded = true
+    },
+    setCredentials: (state, action) => {
+      state.token = action.payload.token
+      if (action.payload.user) {
+        state.user = action.payload.user
+      }
+      state.isAuthenticated = true
     },
     updateStreak: (state, action) => {
       if (state.user) {
@@ -228,5 +248,5 @@ const authSlice = createSlice({
   },
 })
 
-export const { logout, clearError, loginDemo, setSeeded, updateStreak } = authSlice.actions
+export const { logout, clearError, loginDemo, setSeeded, setCredentials, updateStreak } = authSlice.actions
 export default authSlice.reducer

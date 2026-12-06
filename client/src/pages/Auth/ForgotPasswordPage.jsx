@@ -9,7 +9,6 @@ import { toast } from 'react-hot-toast'
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
-  const [demoOtp, setDemoOtp] = useState('')
   const dispatch = useDispatch()
   const navigate = useNavigate()
   
@@ -23,10 +22,6 @@ export default function ForgotPasswordPage() {
       const resultAction = await dispatch(forgotPassword(email))
       if (forgotPassword.fulfilled.match(resultAction)) {
         setSubmitted(true)
-        // Set OTP for demo purposes
-        if (resultAction.payload?.data?.otp) {
-          setDemoOtp(resultAction.payload.data.otp)
-        }
       } else {
         toast.error(resultAction.payload || 'Failed to send reset link')
       }
@@ -104,13 +99,6 @@ export default function ForgotPasswordPage() {
               <p className="text-sm text-[var(--text-secondary)] mb-4">
                 We've sent a password reset link to <br/><span className="font-semibold text-[var(--text-primary)]">{email}</span>
               </p>
-              
-              {demoOtp && (
-                <div className="bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border)] mb-4">
-                  <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-1">Demo OTP Code</span>
-                  <span className="text-xl font-mono font-bold tracking-widest text-[var(--text-primary)]">{demoOtp}</span>
-                </div>
-              )}
 
               <Link to="/reset-password" className="btn btn-primary w-full py-3 mb-4 rounded-xl text-sm font-semibold flex justify-center items-center">
                 Proceed to Reset Password

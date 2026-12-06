@@ -8,7 +8,7 @@ import AppLayout from '@/layouts/AppLayout'
 import AuthLayout from '@/layouts/AuthLayout'
 
 // Redux imports
-import { logout, fetchMe, setSeeded } from '@/features/authSlice'
+import { logout, fetchMe, setSeeded, setCredentials } from '@/features/authSlice'
 import { fetchTasks } from '@/features/tasksSlice'
 import { fetchSubjects } from '@/features/subjectsSlice'
 import { fetchGoals } from '@/features/goalsSlice'
@@ -27,6 +27,7 @@ const LoginPage = lazy(() => import('@/pages/Auth/LoginPage'))
 const RegisterPage = lazy(() => import('@/pages/Auth/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('@/pages/Auth/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('@/pages/Auth/ResetPasswordPage'))
+const VerifyEmailPage = lazy(() => import('@/pages/Auth/VerifyEmailPage'))
 const Dashboard = lazy(() => import('@/pages/Dashboard/Dashboard'))
 const TodayPage = lazy(() => import('@/pages/Today/TodayPage'))
 const PlannerPage = lazy(() => import('@/pages/Planner/PlannerPage'))
@@ -56,19 +57,32 @@ export default function App() {
   const { isAuthenticated, isSeeded } = useSelector(s => s.auth)
   const [isInitializing, setIsInitializing] = useState(true)
 
+  // Listen for global auth events from Axios interceptor
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      dispatch(logout())
+    }
+    const handleRefreshed = (e) => {
+      if (e.detail?.token) {
+        dispatch(setCredentials(e.detail))
+      }
+    }
+    window.addEventListener('auth:unauthorized', handleUnauthorized)
+    window.addEventListener('auth:refreshed', handleRefreshed)
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized)
+      window.removeEventListener('auth:refreshed', handleRefreshed)
+    }
+  }, [dispatch])
+
   // Fetch user data and bootstrap application
   useEffect(() => {
+    let active = true
     const bootstrap = async () => {
-      // Setup global event listener for unauthorized
-      const handleUnauthorized = () => {
-        dispatch(logout())
-      }
-      window.addEventListener('auth:unauthorized', handleUnauthorized)
-
       const startTime = Date.now()
       const minLoaderTime = 2200 // Ensure complete pattern drawing finishes gracefully
 
-      if (isAuthenticated) {
+      if (isAuthenticated || localStorage.getItem('token')) {
         try {
            await dispatch(fetchMe()).unwrap()
            dispatch(fetchSubjects())
@@ -92,13 +106,12 @@ export default function App() {
       const elapsed = Date.now() - startTime
       const remaining = Math.max(0, minLoaderTime - elapsed)
       setTimeout(() => {
-        setIsInitializing(false)
+        if (active) setIsInitializing(false)
       }, remaining)
-
-      return () => window.removeEventListener('auth:unauthorized', handleUnauthorized)
     }
 
     bootstrap()
+    return () => { active = false }
   }, [isAuthenticated, dispatch])
 
   // Sync theme with Redux state and system preference
@@ -146,6 +159,7 @@ export default function App() {
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email/:token" element={<VerifyEmailPage />} />
         </Route>
 
         {/* Protected App */}

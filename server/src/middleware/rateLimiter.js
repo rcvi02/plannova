@@ -9,11 +9,14 @@ const createLimiter = (windowMs, max, message) =>
     legacyHeaders: false,
   })
 
-// Auth routes: 1000 attempts per 15 minutes (bumped for dev)
+const isProd = process.env.NODE_ENV === 'production'
+const authMax = parseInt(process.env.AUTH_RATE_LIMIT_MAX || '', 10) || (isProd ? 20 : 200)
+
+// Auth routes: 20 attempts per 15 minutes in production, 200 in dev
 export const authLimiter = createLimiter(
   15 * 60 * 1000,
-  1000,
-  'Too many login attempts. Please try again in 15 minutes.'
+  authMax,
+  'Too many authentication attempts. Please try again in 15 minutes.'
 )
 
 // General API: 200 requests per minute
