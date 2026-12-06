@@ -1,14 +1,16 @@
-import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import { sendError } from '../utils/apiResponse.js'
+import { verifyAccessToken } from '../utils/generateToken.js'
+import { parseCookies } from '../utils/cookies.js'
 
 const protect = async (req, res, next) => {
   let token
 
   if (req.headers.authorization?.startsWith('Bearer ')) {
     token = req.headers.authorization.split(' ')[1]
-  } else if (req.cookies?.token) {
-    token = req.cookies.token
+  } else {
+    const cookies = parseCookies(req)
+    if (cookies.token) token = cookies.token
   }
 
   if (!token) {
@@ -16,7 +18,7 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    const decoded = verifyAccessToken(token)
     const user = await User.findById(decoded.id).select('-password -resetPasswordToken -resetPasswordExpire -verificationToken')
 
     if (!user) {

@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
       const resultAction = await dispatch(resetPassword({ otp, password }))
       if (resetPassword.fulfilled.match(resultAction)) {
         toast.success('Password reset successful! Welcome back.')
-        navigate('/dashboard')
+        navigate('/app/dashboard')
       } else {
         toast.error(resultAction.payload || 'Failed to reset password')
       }
@@ -100,7 +100,7 @@ export default function ResetPasswordPage() {
                 placeholder="••••••••"
                 className="w-full px-4 py-3 text-sm rounded-xl border border-[var(--border)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-[var(--bg-page)] placeholder:text-[var(--text-muted)]"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
 
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
                 placeholder="••••••••"
                 className="w-full px-4 py-3 text-sm rounded-xl border border-[var(--border)] focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent-soft)] transition-all outline-none text-[var(--text-primary)] bg-[var(--bg-page)] placeholder:text-[var(--text-muted)]"
                 required
-                minLength={6}
+                minLength={8}
               />
             </div>
 

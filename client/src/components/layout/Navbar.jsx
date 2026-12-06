@@ -6,7 +6,7 @@ import { Search, Bell, Sun, Moon, Monitor, ChevronDown, LogOut, Settings, User, 
 import { format } from 'date-fns'
 import { setTheme } from '@/features/themeSlice'
 import { setCommandPalette } from '@/features/uiSlice'
-import { logout } from '@/features/authSlice'
+import { logoutUser } from '@/features/authSlice'
 import { cn } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 
@@ -284,8 +284,8 @@ export default function Navbar() {
                     style={{ color: 'var(--danger)' }}
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--danger-soft)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    onClick={() => {
-                      dispatch(logout())
+                    onClick={async () => {
+                      await dispatch(logoutUser())
                       navigate('/')
                       toast.success('Signed out successfully')
                       setProfileOpen(false)

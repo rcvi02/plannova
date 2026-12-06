@@ -5,7 +5,21 @@ import { initCronJobs } from './jobs/cronJobs.js'
 
 const PORT = process.env.PORT || 5000
 
+const validateRequiredEnv = () => {
+  const missing = []
+  if (!process.env.JWT_SECRET) missing.push('JWT_SECRET')
+  if (!process.env.JWT_REFRESH_SECRET) missing.push('JWT_REFRESH_SECRET')
+  if (process.env.NODE_ENV === 'production' && !process.env.MONGODB_URI) {
+    missing.push('MONGODB_URI')
+  }
+  if (missing.length > 0) {
+    console.error(`❌ Missing required environment variables: ${missing.join(', ')}`)
+    process.exit(1)
+  }
+}
+
 const startServer = async () => {
+  validateRequiredEnv()
   await connectDB()
 
   const server = app.listen(PORT, () => {
